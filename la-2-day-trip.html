@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2-Day LA Trip Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>Chart.defaults.animation = false;</script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<style>
+:root {
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,0.08);
+  --radius: 8px;
+  --transition: 0.2s ease;
+}
+.theme-light {
+  --bg: #FAFAF9;
+  --surface: #FFFFFF;
+  --surface-hover: #F4F4F3;
+  --border: #E7E5E4;
+  --text: #0F172A;
+  --text-secondary: #64748B;
+  --accent: #F59E0B;
+  --accent-secondary: #FB923C;
+  --positive: #10B981;
+  --negative: #EF4444;
+  --warning: #F59E0B;
+}
+.theme-dark {
+  --bg: #0A0A0A;
+  --surface: #171717;
+  --surface-hover: #262626;
+  --border: #2A2A2A;
+  --text: #EDEDED;
+  --text-secondary: #A1A1AA;
+  --accent: #FBBF24;
+  --accent-secondary: #F97316;
+  --positive: #34D399;
+  --negative: #F87171;
+  --warning: #FBBF24;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+}
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--accent);
+  color: white;
+  padding: 8px 16px;
+  z-index: 1000;
+  text-decoration: none;
+  border-radius: 0 0 var(--radius) 0;
+}
+.skip-link:focus { top: 0; }
+
+/* Utility Menu */
+.viz-menu {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999;
+}
+.viz-menu-toggle {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+.viz-menu-toggle:hover { background: var(--surface-hover); }
+.viz-menu-dropdown {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 180px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: var(--transition);
+}
+.viz-menu-dropdown.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.viz-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 0.9rem;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  border-radius: var(--radius);
+  font-family: inherit;
+}
+.viz-menu-item:hover { background: var(--surface-hover); }
+.viz-menu-item:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+.viz-menu-item:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+
+/* Layout */
+main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+section { margin-bottom: 56px; }
+
+/* Header */
+header {
+  text-align: center;
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 48px;
+}
+.eyebrow {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto;
+}
+h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.section-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 24px;
+}
+
+/* Day cards */
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.day-badge {
+  background: var(--accent);
+  color: white;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.day-badge .label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.85; }
+.day-badge .num { font-size: 1.4rem; line-height: 1; }
+.day-title { flex: 1; }
+.day-theme { color: var(--text-secondary); font-size: 0.9rem; margin-top: 2px; }
+
+.timeline {
+  position: relative;
+  padding-left: 32px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--border);
+}
+.stop {
+  position: relative;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+.stop:hover { box-shadow: var(--shadow-lg); }
+.stop::before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 24px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--bg);
+}
+.stop-time {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.stop-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.stop-desc {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-bottom: 8px;
+}
+.stop-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+.stop-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Grid sections */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-lg); }
+.card-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--surface-hover);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+}
+
+/* Chart container */
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.chart-wrap { position: relative; height: 280px; }
+
+/* Tips list */
+.tip-list { list-style: none; }
+.tip-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.tip-list li:last-child { border-bottom: none; }
+.tip-num {
+  background: var(--accent);
+  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 32px 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+  margin-top: 32px;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate { animation: fadeUp 0.6s ease-out forwards; opacity: 0; }
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+[data-reveal].revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Print */
+@media print {
+  .viz-menu { display: none; }
+  body { background: white; color: black; }
+  .stop, .card, .chart-card { box-shadow: none; border: 1px solid #ccc; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@media (max-width: 375px) {
+  body { overflow-x: hidden; }
+  h1 { font-size: 2.25rem; }
+  h2 { font-size: 1.65rem; }
+  main { padding: 24px 16px; }
+}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="viz-menu">
+  <button class="viz-menu-toggle" aria-label="Toggle menu" onclick="toggleMenu()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="6" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="18" r="1.5" fill="currentColor"/>
+    </svg>
+  </button>
+  <div class="viz-menu-dropdown" id="menuDropdown">
+    <button class="viz-menu-item" onclick="downloadImage()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      Download PNG
+    </button>
+    <button class="viz-menu-item" onclick="window.print()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>
+      Print
+    </button>
+    <button class="viz-menu-item" onclick="toggleTheme()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      Toggle Theme
+    </button>
+  </div>
+</div>
+
+<main id="main-content">
+
+  <header>
+    <div class="eyebrow animate">City Trip · California</div>
+    <h1 class="animate delay-1">2 Days in Los Angeles</h1>
+    <p class="subtitle animate delay-2">A compact itinerary mixing iconic landmarks, beach vibes, and hidden gems — perfect for first-timers or repeat visitors.</p>
+  </header>
+
+  <section data-reveal>
+    <h2>Day 1 · Classic LA Icons</h2>
+    <p class="section-subtitle">Hollywood glamour, downtown culture, and sunset views</p>
+
+    <div class="timeline">
+      <div class="stop">
+        <div class="stop-time">8:30 AM · Morning</div>
+        <div class="stop-name">Griffith Observatory</div>
+        <p class="stop-desc">Hike or drive up for sweeping city views and the Hollywood Sign. Free admission; arrive early to beat crowds.</p>
+        <div class="stop-meta">
+          <span>📍 Griffith Park</span><span>💰 Free</span><span>⏱ 2–3 hrs</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">11:00 AM</div>
+        <div class="stop-name">Hollywood Walk of Fame</div>
+        <p class="stop-desc">Stroll the stars along Hollywood Blvd, snap a photo at the TCL Chinese Theatre.</p>
+        <div class="stop-meta">
+          <span>📍 Hollywood</span><span>💰 Free</span><span>⏱ 1 hr</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">12:30 PM · Lunch</div>
+        <div class="stop-name">Grand Central Market</div>
+        <p class="stop-desc">Downtown food hall with everything from tacos to ramen to egg sandwiches at Eggslut.</p>
+        <div class="stop-meta">
+          <span>📍 Downtown LA</span><span>💰 $15–25</span><span>⏱ 1 hr</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">2:00 PM</div>
+        <div class="stop-name">The Broad Museum</div>
+        <p class="stop-desc">Contemporary art museum next to MOCA — Yayoi Kusama's Infinity Rooms are a must (free, reserve ahead).</p>
+        <div class="stop-meta">
+          <span>📍 Bunker Hill</span><span>💰 Free</span><span>⏱ 2 hrs</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">5:00 PM</div>
+        <div class="stop-name">Santa Monica Pier</div>
+        <p class="stop-desc">Drive west to the coast. Sunset on the pier, ride the Ferris wheel, dip your toes in the Pacific.</p>
+        <div class="stop-meta">
+          <span>📍 Santa Monica</span><span>💰 Parking $</span><span>⏱ 2 hrs</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">8:00 PM · Dinner</div>
+        <div class="stop-name">Sunset Strip → Koreatown</div>
+        <p class="stop-desc">Dinner in K-town (try Kang Ho-dong Baekjeong for BBQ) or cocktails on the Sunset Strip.</p>
+        <div class="stop-meta">
+          <span>📍 West Hollywood / K-Town</span><span>💰 $25–50</span><span>⏱ 2 hrs</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>Day 2 · Beach + Culture</h2>
+    <p class="section-subtitle">Coastal cruising, canyon hikes, and a chill sunset finale</p>
+
+    <div class="timeline">
+      <div class="stop">
+        <div class="stop-time">8:00 AM · Morning</div>
+        <div class="stop-name">Manhattan Beach</div>
+        <p class="stop-desc">Start with a sunrise walk on The Strand, then breakfast at The Strand House or local coffee shop.</p>
+        <div class="stop-meta">
+          <span>📍 South Bay</span><span>💰 Free / $15</span><span>⏱ 2 hrs</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">10:30 AM</div>
+        <div class="stop-name">Venice Beach → Abbot Kinney</div>
+        <p class="stop-desc">Watch the boardwalk action, then wander Abbot Kinney Blvd for boutiques and the best tacos (Gjelina).</p>
+        <div class="stop-meta">
+          <span>📍 Venice</span><span>💰 Varies</span><span>⏱ 2–3 hrs</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">1:00 PM · Lunch</div>
+        <div class="stop-name">Malibu Seafood</div>
+        <p class="stop-desc">Casual fish shack on PCH with outdoor patio overlooking the ocean. Fresh catch, no fuss.</p>
+        <div class="stop-meta">
+          <span>📍 Malibu</span><span>💰 $20–30</span><span>⏱ 1.5 hrs</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">3:00 PM</div>
+        <div class="stop-name">Point Dume or El Matador Beach</div>
+        <p class="stop-desc">Iconic cliffside beaches — perfect for photos, tide pools, and a short coastal walk.</p>
+        <div class="stop-meta">
+          <span>📍 Malibu</span><span>💰 Free</span><span>⏱ 1.5 hrs</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">5:30 PM</div>
+        <div class="stop-name">Getty Center</div>
+        <p class="stop-desc">World-class art, stunning architecture, and hilltop views of the city. Free (parking $).</p>
+        <div class="stop-meta">
+          <span>📍 Brentwood</span><span>💰 Free / $25 parking</span><span>⏱ 2.5 hrs</span>
+        </div>
+      </div>
+      <div class="stop">
+        <div class="stop-time">8:30 PM · Dinner</div>
+        <div class="stop-name">Echo Park</div>
+        <p class="stop-desc">End the trip at Echo Park Lake with tacos (Tacos Tu Madre) and a walk around the lotus pond.</p>
+        <div class="stop-meta">
+          <span>📍 Echo Park</span><span>💰 $15–25</span><span>⏱ 2 hrs</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>Trip at a Glance</h2>
+    <p class="section-subtitle">Time split by activity category across both days</p>
+    <div class="chart-card">
+      <div class="chart-wrap">
+        <canvas id="timeChart" role="img" aria-label="Time spent on activities"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>Practical Tips</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-icon">🚗</div>
+        <h3>Getting Around</h3>
+        <p>Rent a car if you can — LA is sprawling and rideshares add up fast. Traffic peaks 4–7 PM; plan around it.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🅿️</div>
+        <h3>Parking</h3>
+        <p>Expect $10–25 at beaches and tourist spots. Use SpotHero or ParkWhiz for cheaper prepaid spots.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">☀️</div>
+        <h3>Weather</h3>
+        <p>LA is sunny ~280 days/year. Bring a light jacket for evenings and layers for the coast (it's cooler than inland).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎟️</div>
+        <h3>Reservations</h3>
+        <p>Book The Broad, Getty (timed entry), and popular restaurants at least a week ahead — weekends fill up fast.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>Pre-Trip Checklist</h2>
+    <ul class="tip-list">
+      <li><span class="tip-num">1</span><div><strong>Book The Broad timed tickets</strong> — they're free but required for the Infinity Rooms.</div></li>
+      <li><span class="tip-num">2</span><div><strong>Reserve a rental car</strong> for both days, ideally pickup at LAX.</div></li>
+      <li><span class="tip-num">3</span><div><strong>Plan your hotel centrally</strong> — West Hollywood or Santa Monica keep you close to both days' routes.</div></li>
+      <li><span class="tip-num">4</span><div><strong>Download parking apps</strong> (SpotHero, ParkMobile) and a rideshare app with a card on file.</div></li>
+      <li><span class="tip-num">5</span><div><strong>Pack reef-safe sunscreen, sunglasses, and a refillable water bottle</strong> — you'll be outside most of the day.</div></li>
+    </ul>
+  </section>
+
+  <footer>
+    Made with 🤖 Bender · Your LA adventure awaits
+  </footer>
+</main>
+
+<script>
+// Menu toggle
+function toggleMenu() {
+  document.getElementById('menuDropdown').classList.toggle('open');
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.viz-menu')) {
+    document.getElementById('menuDropdown').classList.remove('open');
+  }
+});
+
+// Theme toggle
+var currentTheme = 'theme-light';
+function toggleTheme() {
+  currentTheme = currentTheme === 'theme-light' ? 'theme-dark' : 'theme-light';
+  document.documentElement.className = currentTheme;
+  document.getElementById('menuDropdown').classList.remove('open');
+  renderChart();
+}
+
+// Download image
+function downloadImage() {
+  var target = document.getElementById('main-content');
+  htmlToImage.toPng(target, { pixelRatio: 2, backgroundColor: getComputedStyle(document.body).backgroundColor })
+    .then(function(dataUrl) {
+      var link = document.createElement('a');
+      link.download = 'la-2-day-trip.png';
+      link.href = dataUrl;
+      link.click();
+    });
+  document.getElementById('menuDropdown').classList.remove('open');
+}
+
+// Scroll reveal
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('revealed');
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('[data-reveal]').forEach(function(el) {
+  observer.observe(el);
+});
+
+// Chart
+var chartInstance = null;
+function renderChart() {
+  if (typeof Chart === 'undefined') { console.error('Chart.js not loaded'); return; }
+  var canvas = document.getElementById('timeChart');
+  if (!canvas) return;
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+  var isDark = currentTheme === 'theme-dark';
+  var textColor = isDark ? '#EDEDED' : '#0F172A';
+  var gridColor = isDark ? '#2A2A2A' : '#E7E5E4';
+  chartInstance = new Chart(canvas, {
+    type: 'doughnut',
+    data: {
+      labels: ['Sightseeing', 'Beach / Outdoors', 'Food & Dining', 'Art & Museums', 'Driving / Transit'],
+      datasets: [{
+        data: [6, 5, 4.5, 4, 2.5],
+        backgroundColor: ['#F59E0B', '#10B981', '#FB923C', '#3B82F6', '#A1A1AA'],
+        borderColor: isDark ? '#0A0A0A' : '#FFFFFF',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: textColor, font: { family: 'Inter', size: 12 } }
+        },
+        tooltip: { enabled: true }
+      }
+    }
+  });
+}
+renderChart();
+</script>
+</body>
+</html>
